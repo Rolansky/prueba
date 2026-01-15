@@ -1,0 +1,11 @@
+Feature: Solotodo Product Search
+  As a user
+  I want to search for products on Solotodo
+  So that I can find and compare products
+
+  @solotodo  
+  Scenario: User searches for a monitor on Solotodo
+    Given User navigates to Solotodo main page
+    When User searches for product "monitor"
+    Then Product search results should be displayed
+    And The search box should contain the searched product "monitor"

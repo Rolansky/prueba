@@ -1,0 +1,38 @@
+# Maven
+target/
+*.jar
+*.war
+*.ear
+.m2/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+*.iml
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# Compiled classes
+*.class
+
+# Logs
+*.log
+logs/
+
+# Test reports
+test-output/
+cucumber-reports/
+
+# Drivers
+drivers/
+
+# System
+.env
+.env.local
