@@ -8,4 +8,5 @@ Feature: Solotodo Product Search
     Given User navigates to Solotodo main page
     When User searches for product "monitor"
     Then Product search results should be displayed
+    When User clicks on the first "monitor" product in the search results
     And The search box should contain the searched product "monitor"

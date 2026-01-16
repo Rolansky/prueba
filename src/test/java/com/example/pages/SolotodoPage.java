@@ -51,4 +51,39 @@ public class SolotodoPage extends BasePage {
     public String getPageTitle() {
         return driver.getTitle();
     }
+
+    /**
+     * Hace clic en el primer producto del listado cuyo nombre contenga el tipo indicado (por ejemplo, "monitor").
+     * Utiliza WebDriverWait para garantizar la visibilidad y recorre los productos dinámicamente.
+     * Es probable que el selector de productos deba ajustarse según la estructura real de Solotodo.
+     * 
+     * @param productType Tipo de producto a buscar (ej: "monitor")
+     */
+    public void clickOnFirstProductOfType(String productType) {
+        // Espera a que el contenedor de resultados sea visible
+        waitForElementVisibility(searchResults);
+
+        // Busca los productos dentro del contenedor (ajustar el selector si es necesario)
+        // Suposición: cada producto tiene una clase ".product" o similar
+        java.util.List<org.openqa.selenium.WebElement> productos = 
+            searchResults.findElements(org.openqa.selenium.By.cssSelector(".product, .product-card, .productRow, .card, [data-testid*='product'], [class*='product']"));
+
+        // Si no se encuentran productos, lanzar excepción
+        if (productos.isEmpty()) {
+            throw new AssertionError("No se encontraron productos en el listado.");
+        }
+
+        // Buscar el primer producto cuyo texto contenga el tipo solicitado (ignorando mayúsculas)
+        for (org.openqa.selenium.WebElement producto : productos) {
+            String texto = producto.getText().toLowerCase();
+            if (texto.contains(productType.toLowerCase())) {
+                // Asegura que el producto sea visible y clickeable
+                waitForElementVisibility(producto);
+                producto.click();
+                return;
+            }
+        }
+
+        throw new AssertionError("No se encontró un producto del tipo: " + productType);
+    }
 }
