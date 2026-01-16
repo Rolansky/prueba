@@ -9,4 +9,4 @@ Feature: Solotodo Product Search
     When User searches for product "monitor"
     Then Product search results should be displayed
     When User clicks on the first "monitor" product in the search results
-    And The search box should contain the searched product "monitor"
+    And User finds the monitor "Viewsonic VX2429", clicks its image, and verifies the "Descripción" section is visible in product detail

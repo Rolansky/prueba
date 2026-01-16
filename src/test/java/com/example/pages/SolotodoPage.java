@@ -4,7 +4,14 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.Keys;
+import org.openqa.selenium.By;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import java.util.List;
 
+/**
+ * Page Object Model para la página de Solotodo.
+ * Implementa acciones típicas de búsqueda y validación de productos.
+ */
 public class SolotodoPage extends BasePage {
 
     @FindBy(xpath = "//input[@name='search']")
@@ -60,30 +67,64 @@ public class SolotodoPage extends BasePage {
      * @param productType Tipo de producto a buscar (ej: "monitor")
      */
     public void clickOnFirstProductOfType(String productType) {
-        // Espera a que el contenedor de resultados sea visible
         waitForElementVisibility(searchResults);
 
-        // Busca los productos dentro del contenedor (ajustar el selector si es necesario)
-        // Suposición: cada producto tiene una clase ".product" o similar
-        java.util.List<org.openqa.selenium.WebElement> productos = 
-            searchResults.findElements(org.openqa.selenium.By.cssSelector(".product, .product-card, .productRow, .card, [data-testid*='product'], [class*='product']"));
+        List<WebElement> productos = 
+            searchResults.findElements(By.cssSelector(".product, .product-card, .productRow, .card, [data-testid*='product'], [class*='product']"));
 
-        // Si no se encuentran productos, lanzar excepción
         if (productos.isEmpty()) {
             throw new AssertionError("No se encontraron productos en el listado.");
         }
-
-        // Buscar el primer producto cuyo texto contenga el tipo solicitado (ignorando mayúsculas)
-        for (org.openqa.selenium.WebElement producto : productos) {
+        for (WebElement producto : productos) {
             String texto = producto.getText().toLowerCase();
             if (texto.contains(productType.toLowerCase())) {
-                // Asegura que el producto sea visible y clickeable
                 waitForElementVisibility(producto);
                 producto.click();
                 return;
             }
         }
-
         throw new AssertionError("No se encontró un producto del tipo: " + productType);
+    }
+
+    /**
+     * Busca un producto por nombre exacto, hace clic en su imagen y espera el despliegue.
+     * Usa selectores robustos para el nombre del producto y la imagen interna.
+     * 
+     * @param productName Nombre exacto del producto a buscar (case-sensitive).
+     */
+    public void findAndClickProductImageByName(String productName) {
+        waitForElementVisibility(searchResults);
+        List<WebElement> productos = searchResults.findElements(By.cssSelector(
+            ".product, .product-card, .productRow, .card, [data-testid*='product'], [class*='product']"
+        ));
+        for (WebElement producto : productos) {
+            // Busca elemento de título dentro de cada card/product
+            WebElement nombreElemento = null;
+            try {
+                nombreElemento = producto.findElement(By.xpath(".//*[text()='" + productName + "']"));
+            } catch (Exception ignore) {}
+            if (nombreElemento != null && nombreElemento.isDisplayed()) {
+                // Busca imagen interna (puede ajustarse según estructura)
+                WebElement imagen = null;
+                try {
+                    imagen = producto.findElement(By.cssSelector("img, [data-testid*='image'], [class*='img']"));
+                } catch (Exception ignore) {}
+                if (imagen != null && imagen.isDisplayed()) {
+                    waitForElementVisibility(imagen);
+                    imagen.click();
+                    return;
+                }
+            }
+        }
+        throw new AssertionError("No se encontró el producto con nombre exacto: " + productName);
+    }
+
+    /**
+     * Espera la visibilidad de la sección "Descripción" en el detalle del producto.
+     * Lanza excepción si no se encuentra después del timeout.
+     */
+    public void waitForDescriptionSection() {
+        By descripcionLocator = By.xpath("//*[contains(text(),'Descripción') or contains(text(),'Descripción del producto')]");
+        wait.until(ExpectedConditions.visibilityOfElementLocated(descripcionLocator));
     }
 }
